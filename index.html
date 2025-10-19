@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>All Projects in One</title>
+<style>
+  /* ---------------- Global Styles ---------------- */
+  body { font-family: Arial, sans-serif; margin:0; background:#f4f4f9; color:#333; background:grey;}
+  section { padding:50px 20px; text-align:center; }
+  h1, h2 { margin-bottom:20px; }
+  button { cursor:pointer; }
+
+  /* ---------------- Portfolio ---------------- */
+  header { background:#2c3e50; color:white; padding:10px 20px; }
+  nav { display:flex; justify-content:space-between; align-items:center; }
+  nav ul { list-style:none; display:flex; gap:15px; margin:0; padding:0; }
+  nav a { color:white; text-decoration:none; }
+  .project-card { background:white; padding:20px; margin:15px; display:inline-block; border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+  form input, form textarea { display:block; width:80%; margin:10px auto; padding:10px; border-radius:5px; border:1px solid #ccc; }
+  form button { padding:10px 20px; border:none; border-radius:5px; background:#3c72a8; color:white; }
+
+  /* ---------------- To-Do App ---------------- */
+  #todoSection input { padding:10px; width:60%; margin:20px 0; border-radius:5px; border:1px solid #ccc; }
+  #todoSection ul { list-style:none; padding:0; }
+  #todoSection li { background:white; margin:5px auto; padding:10px; width:60%; border-radius:5px; display:flex; justify-content:space-between; }
+  #todoSection li.completed { text-decoration:line-through; color:gray; }
+
+  /* ---------------- Product Page ---------------- */
+  #productSection .controls { margin:20px; }
+  #productSection select { padding:10px; margin: 0 10px; }
+  #productSection .product-container { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; }
+  #productSection .product-card { background:white; padding:15px; width:200px; border-radius:8px; box-shadow:0 0 10px rgba(0,0,0,0.1); }
+
+</style>
+</head>
+<body>
+
+<!-- ---------------- Portfolio ---------------- -->
+<header>
+  <nav>
+    <h1>Jyothi</h1>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section id="about">
+  <h2>About Me</h2>
+  <p>I am a JavaScript enthusiast and aspiring web developer.</p>
+</section>
+
+<section id="projects">
+  <h2>Portfolio Projects</h2>
+  <div class="project-card">
+    <h3>Portfolio Website</h3>
+    <p>Showcase of my skills and projects.</p>
+  </div>
+  <div class="project-card">
+    <h3>To-Do App</h3>
+    <p>Task manager with localStorage support.</p>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Contact Me</h2>
+  <form id="contactForm">
+    <input type="text" placeholder="Your Name" required>
+    <input type="email" placeholder="Your Email" required>
+    <textarea placeholder="Your Message" required></textarea>
+    <button type="submit">Send</button>
+  </form>
+</section>
+
+<!-- ---------------- To-Do App ---------------- -->
+<section id="todoSection">
+  <h2>To-Do List</h2>
+  <input type="text" id="taskInput" placeholder="Add new task">
+  <button id="addBtn">Add</button>
+  <ul id="taskList"></ul>
+</section>
+
+<!-- ---------------- Product Page ---------------- -->
+<section id="productSection">
+  <h2>Product Listing</h2>
+  <div class="controls">
+    <select id="categoryFilter">
+      <option value="All">All Categories</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Clothing">Clothing</option>
+    </select>
+    <select id="sortBy">
+      <option value="none">Sort By</option>
+      <option value="priceAsc">Price: Low to High</option>
+      <option value="priceDesc">Price: High to Low</option>
+      <option value="ratingDesc">Rating: High to Low</option>
+    </select>
+  </div>
+  <div id="productContainer" class="product-container"></div>
+</section>
+
+<script>
+/* ---------------- Portfolio JS ---------------- */
+const form = document.getElementById('contactForm');
+form.addEventListener('submit', function(e){
+    e.preventDefault();
+    alert('Message sent!');
+});
+
+/* ---------------- To-Do App JS ---------------- */
+const taskInput = document.getElementById('taskInput');
+const addBtn = document.getElementById('addBtn');
+const taskList = document.getElementById('taskList');
+
+let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+function saveTasks() { localStorage.setItem('tasks', JSON.stringify(tasks)); }
+
+function renderTasks() {
+  taskList.innerHTML = '';
+  tasks.forEach((task, index) => {
+    const li = document.createElement('li');
+    li.textContent = task.name;
+    if(task.completed) li.classList.add('completed');
+    
+    li.addEventListener('click', () => {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    });
+
+    const delBtn = document.createElement('button');
+    delBtn.textContent = 'Delete';
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    });
+
+    li.appendChild(delBtn);
+    taskList.appendChild(li);
+  });
+}
+
+addBtn.addEventListener('click', () => {
+  const taskName = taskInput.value.trim();
+  if(taskName){
+    tasks.push({name: taskName, completed:false});
+    saveTasks();
+    renderTasks();
+    taskInput.value = '';
+  }
+});
+
+renderTasks();
+
+/* ---------------- Product Page JS ---------------- */
+const products = [
+  {name:"Laptop", category:"Electronics", price:50000, rating:4.5},
+  {name:"Shirt", category:"Clothing", price:1200, rating:4.0},
+  {name:"Headphones", category:"Electronics", price:2000, rating:4.2},
+  {name:"Jeans", category:"Clothing", price:1800, rating:4.1}
+];
+
+const productContainer = document.getElementById('productContainer');
+const categoryFilter = document.getElementById('categoryFilter');
+const sortBy = document.getElementById('sortBy');
+
+function renderProducts(list){
+  productContainer.innerHTML = '';
+  list.forEach(p=>{
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `<h3>${p.name}</h3><p>Category: ${p.category}</p><p>Price: ₹${p.price}</p><p>Rating: ${p.rating}</p>`;
+    productContainer.appendChild(card);
+  });
+}
+
+function filterAndSort(){
+  let filtered = products.filter(p => categoryFilter.value==='All' ? true : p.category===categoryFilter.value);
+  if(sortBy.value==='priceAsc') filtered.sort((a,b)=>a.price-b.price);
+  if(sortBy.value==='priceDesc') filtered.sort((a,b)=>b.price-a.price);
+  if(sortBy.value==='ratingDesc') filtered.sort((a,b)=>b.rating-a.rating);
+  renderProducts(filtered);
+}
+
+categoryFilter.addEventListener('change', filterAndSort);
+sortBy.addEventListener('change', filterAndSort);
+
+renderProducts(products);
+</script>
+
+</body>
+</html>
